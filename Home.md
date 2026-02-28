@@ -7,6 +7,7 @@ Stillwater is a self-hosted web application for managing artist metadata (NFO fi
 - [Installation](Installation) -- Docker setup, volumes, first-time configuration
 - [Configuration](Configuration) -- Environment variables, YAML config, scanner exclusions
 - [User Guide](User-Guide) -- Overview of features with links to the in-app guide
+- [Developer Guide](Developer-Guide) -- Architecture, contributing guidelines, build setup
 - [Reverse Proxy](Reverse-Proxy) -- SWAG and Nginx configuration examples
 - [Troubleshooting](Troubleshooting) -- Common issues and how to resolve them
 - [FAQ](FAQ) -- Frequently asked questions
