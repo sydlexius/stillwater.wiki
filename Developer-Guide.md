@@ -34,13 +34,14 @@ Full tool installation, platform-specific instructions, and Docker setup are in 
 cmd/stillwater/           Main entry point (main.go, subcommands)
 internal/
   api/                    HTTP handlers, router, middleware
-  artist/                 Artist domain model and service
+  artist/                 Artist domain model, service, and repository interfaces
   auth/                   Session-based + API token authentication
   backup/                 Database backup service
   config/                 Configuration loading (env + YAML)
   connection/             External platform connections (Emby, Jellyfin, Lidarr)
   database/               SQLite database, migrations, health checks
     migrations/           Goose SQL migration files
+  dbutil/                 Shared database helpers (type conversions, nullable handling)
   encryption/             AES-256-GCM encryption for secrets
   event/                  Channel-based event bus (pub/sub)
   filesystem/             Atomic file writes (tmp/bak/rename pattern)
@@ -83,6 +84,10 @@ docs/                     Developer documentation
 **Singleton rate limiters.** One rate limiter per metadata provider, created at application startup, shared across all handlers and background jobs. Prevents accidentally exceeding API rate limits regardless of request source.
 
 **Event-driven side effects.** The event bus decouples core operations from side effects like webhook dispatch, notifications, and cascading updates. Publishers never block on subscriber processing.
+
+**Repository pattern.** Data access is abstracted behind interfaces (`Repository`, `ProviderIDRepository`, `MemberRepository`, `AliasRepository`, `PlatformIDRepository`) defined in `internal/artist/repository.go`. SQLite implementations live in the same package. The `artist.Service` aggregates all repositories and exposes two constructors: `NewService(db)` for production and `NewServiceWithRepos(...)` for injecting test mocks.
+
+**Shared database helpers.** Common SQLite type conversions (bool-to-int, nullable handling, timestamp parsing) live in `internal/dbutil/` and are shared across all repository implementations. This avoids duplicating conversion logic in each package.
 
 ## Further Reading
 

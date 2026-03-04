@@ -115,6 +115,8 @@ go test -v ./internal/rule/...   # single package, verbose
 
 **Test database:** Tests use in-memory SQLite databases. The `setupTestDB` helper (found in various `_test.go` files) creates a fresh database, runs migrations, and returns a ready-to-use `*sql.DB`. Each test gets its own database instance -- no shared state between tests.
 
+**Repository mocks:** The `artist.Service` supports dependency injection via `NewServiceWithRepos(...)`. For unit tests that do not need a real database, implement the repository interfaces (`Repository`, `ProviderIDRepository`, `MemberRepository`, `AliasRepository`, `PlatformIDRepository`) as test doubles and inject them. For integration tests that exercise SQL queries, use `setupTestDB` with real SQLite instead.
+
 **Context helpers:** Use `WithTestUserID(ctx, userID)` to set a test user ID in the context for handlers that require authentication.
 
 **Table-driven tests:** The preferred pattern for testing multiple cases:

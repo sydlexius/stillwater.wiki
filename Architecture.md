@@ -283,6 +283,133 @@ The scanner discovers artist directories in configured music libraries, detects 
 
 User-initiated actions get priority over background jobs.
 
+### Schema
+
+Artist data is normalized across several tables. The `artists` table holds core metadata, while related data is split into dedicated tables linked by foreign keys.
+
+```mermaid
+erDiagram
+    libraries ||--o{ artists : "has"
+    artists ||--o{ artist_aliases : "has"
+    artists ||--o{ band_members : "has"
+    artists ||--o{ nfo_snapshots : "has"
+    artists ||--o{ artist_platform_ids : "maps"
+    connections ||--o{ artist_platform_ids : "maps"
+    connections ||--o{ libraries : "owns"
+    artists ||--o{ rule_violations : "checked by"
+    rules ||--o{ rule_violations : "defines"
+
+    artists {
+        TEXT id PK
+        TEXT name
+        TEXT sort_name
+        TEXT musicbrainz_id
+        TEXT library_id FK
+        REAL health_score
+    }
+    artist_aliases {
+        TEXT id PK
+        TEXT artist_id FK
+        TEXT alias
+        TEXT source
+    }
+    artist_platform_ids {
+        TEXT artist_id PK
+        TEXT connection_id PK
+        TEXT platform_artist_id
+    }
+    band_members {
+        TEXT id PK
+        TEXT artist_id FK
+        TEXT member_name
+        TEXT member_mbid
+    }
+    nfo_snapshots {
+        TEXT id PK
+        TEXT artist_id FK
+        TEXT content
+    }
+    connections {
+        TEXT id PK
+        TEXT name
+        TEXT type
+    }
+    libraries {
+        TEXT id PK
+        TEXT name
+        TEXT path
+        TEXT connection_id FK
+    }
+```
+
+**Artist tables:**
+
+| Table | Purpose | Key relationships |
+|-------|---------|-------------------|
+| `artists` | Core artist/composer records (name, type, gender, provider IDs, biography, image status flags, health score) | FK: `library_id` refs `libraries(id)` |
+| `artist_aliases` | Alternative names for search and deduplication | FK: `artist_id` refs `artists(id)` ON DELETE CASCADE |
+| `artist_platform_ids` | Platform-specific ID mappings (Emby, Jellyfin, Lidarr) | Composite PK: `(artist_id, connection_id)`. FKs to `artists(id)` and `connections(id)` |
+| `band_members` | Members of bands/groups with instruments, vocal type, and tenure | FK: `artist_id` refs `artists(id)` ON DELETE CASCADE |
+| `nfo_snapshots` | Historical NFO file versions for undo/restore | FK: `artist_id` refs `artists(id)` ON DELETE CASCADE |
+
+**Platform and configuration tables:**
+
+| Table | Purpose |
+|-------|---------|
+| `platform_profiles` | Image naming conventions per platform (Kodi, Emby, Jellyfin, Plex, Custom) with JSON-encoded filename arrays |
+| `connections` | External platform connections (Emby, Jellyfin, Lidarr) with encrypted API keys and feature flags |
+| `libraries` | Music libraries linked to connections or manual filesystem paths |
+
+**User and access control tables:**
+
+| Table | Purpose |
+|-------|---------|
+| `users` | User accounts with password hashes and roles |
+| `sessions` | User session tokens with expiry |
+| `api_tokens` | API key tokens with scopes, hashes, and revocation |
+
+**Rules and quality tables:**
+
+| Table | Purpose |
+|-------|---------|
+| `rules` | Metadata quality rules with categories, config, and automation mode |
+| `rule_violations` | Detected violations per rule/artist with severity and fix status |
+| `health_history` | Snapshots of overall metadata health score over time |
+
+**Jobs, settings, and webhooks:**
+
+| Table | Purpose |
+|-------|---------|
+| `bulk_jobs` | Batch operation tracking (type, mode, status, counts) |
+| `bulk_job_items` | Individual items within bulk jobs |
+| `scraper_config` | Scraper settings per scope (global or artist-specific) |
+| `settings` | Global key-value settings |
+| `webhooks` | Webhook endpoints for event notifications |
+
+### Repository Pattern
+
+Data access uses repository interfaces defined in `internal/artist/repository.go`. Each interface has a SQLite implementation in the same package.
+
+| Interface | Responsibility | Implementation |
+|-----------|---------------|----------------|
+| `Repository` | Core artist CRUD, search, field updates | `sqlite_artist.go` |
+| `ProviderIDRepository` | Provider-specific lookups, fetch timestamp updates | `sqlite_provider.go` |
+| `MemberRepository` | Band member CRUD and upsert | `sqlite_member.go` |
+| `AliasRepository` | Alias management, duplicate detection (MBID and alias-based) | `sqlite_alias.go` |
+| `PlatformIDRepository` | Emby/Jellyfin/Lidarr platform ID mappings | `sqlite_platform.go` |
+
+The `artist.Service` struct aggregates all repositories and provides the public API. Two constructors support both production use (`NewService(db)`, which creates SQLite repos internally) and testing (`NewServiceWithRepos(...)`, which accepts injected mocks).
+
+### Shared Database Helpers
+
+`internal/dbutil/` provides reusable type conversion functions for SQLite:
+
+- `BoolToInt` / `IntToBool` -- SQLite has no native boolean; values are stored as 0/1
+- `ParseTime` -- Parses multiple timestamp formats (RFC3339, datetime, date-only)
+- `FormatNullableTime` -- Converts `*time.Time` to a nullable SQL value
+- `NullableString` -- Converts empty strings to `nil` for nullable TEXT columns
+- `NilableTime` -- Converts `*time.Time` to `*string` (for JSON omitempty)
+
 ## NFO System
 
 NFO files are XML documents containing artist metadata in a format compatible with Emby, Jellyfin, and Kodi.
