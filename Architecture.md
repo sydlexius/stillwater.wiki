@@ -290,6 +290,8 @@ Artist data is normalized across several tables. The `artists` table holds core 
 ```mermaid
 erDiagram
     libraries ||--o{ artists : "has"
+    artists ||--o{ artist_provider_ids : "identified by"
+    artists ||--o{ artist_images : "has"
     artists ||--o{ artist_aliases : "has"
     artists ||--o{ band_members : "has"
     artists ||--o{ nfo_snapshots : "has"
@@ -303,9 +305,22 @@ erDiagram
         TEXT id PK
         TEXT name
         TEXT sort_name
-        TEXT musicbrainz_id
         TEXT library_id FK
         REAL health_score
+    }
+    artist_provider_ids {
+        TEXT artist_id PK
+        TEXT provider PK
+        TEXT provider_id
+        TEXT fetched_at
+    }
+    artist_images {
+        TEXT id PK
+        TEXT artist_id FK
+        TEXT image_type
+        INTEGER slot_index
+        INTEGER exists_flag
+        INTEGER low_res
     }
     artist_aliases {
         TEXT id PK
@@ -346,7 +361,9 @@ erDiagram
 
 | Table | Purpose | Key relationships |
 |-------|---------|-------------------|
-| `artists` | Core artist/composer records (name, type, gender, provider IDs, biography, image status flags, health score) | FK: `library_id` refs `libraries(id)` |
+| `artists` | Core artist/composer records (name, type, gender, biography, health score) | FK: `library_id` refs `libraries(id)` |
+| `artist_provider_ids` | Provider identity mappings (MusicBrainz, AudioDB, Discogs, Wikidata, Deezer, Spotify, Last.fm) | Composite PK: `(artist_id, provider)`. FK to `artists(id)` ON DELETE CASCADE |
+| `artist_images` | Per-slot image metadata (exists, low_res, placeholder, dimensions, phash) | Unique: `(artist_id, image_type, slot_index)`. FK to `artists(id)` ON DELETE CASCADE |
 | `artist_aliases` | Alternative names for search and deduplication | FK: `artist_id` refs `artists(id)` ON DELETE CASCADE |
 | `artist_platform_ids` | Platform-specific ID mappings (Emby, Jellyfin, Lidarr) | Composite PK: `(artist_id, connection_id)`. FKs to `artists(id)` and `connections(id)` |
 | `band_members` | Members of bands/groups with instruments, vocal type, and tenure | FK: `artist_id` refs `artists(id)` ON DELETE CASCADE |
@@ -393,7 +410,8 @@ Data access uses repository interfaces defined in `internal/artist/repository.go
 | Interface | Responsibility | Implementation |
 |-----------|---------------|----------------|
 | `Repository` | Core artist CRUD, search, field updates | `sqlite_artist.go` |
-| `ProviderIDRepository` | Provider-specific lookups, fetch timestamp updates | `sqlite_provider.go` |
+| `ProviderIDRepository` | Provider identity lookups, batch retrieval, fetch timestamps | `sqlite_provider.go` |
+| `ImageRepository` | Per-slot image metadata (exists, low_res, dimensions, phash) | `sqlite_image.go` |
 | `MemberRepository` | Band member CRUD and upsert | `sqlite_member.go` |
 | `AliasRepository` | Alias management, duplicate detection (MBID and alias-based) | `sqlite_alias.go` |
 | `PlatformIDRepository` | Emby/Jellyfin/Lidarr platform ID mappings | `sqlite_platform.go` |

@@ -85,7 +85,7 @@ docs/                     Developer documentation
 
 **Event-driven side effects.** The event bus decouples core operations from side effects like webhook dispatch, notifications, and cascading updates. Publishers never block on subscriber processing.
 
-**Repository pattern.** Data access is abstracted behind interfaces (`Repository`, `ProviderIDRepository`, `MemberRepository`, `AliasRepository`, `PlatformIDRepository`) defined in `internal/artist/repository.go`. SQLite implementations live in the same package. The `artist.Service` aggregates all repositories and exposes two constructors: `NewService(db)` for production and `NewServiceWithRepos(...)` for injecting test mocks.
+**Repository pattern.** Data access is abstracted behind interfaces (`Repository`, `ProviderIDRepository`, `ImageRepository`, `MemberRepository`, `AliasRepository`, `PlatformIDRepository`) defined in `internal/artist/repository.go`. SQLite implementations live in the same package. The `artist.Service` aggregates all repositories and exposes two constructors: `NewService(db)` for production and `NewServiceWithRepos(...)` for injecting test mocks.
 
 **Shared database helpers.** Common SQLite type conversions (bool-to-int, nullable handling, timestamp parsing) live in `internal/dbutil/` and are shared across all repository implementations. This avoids duplicating conversion logic in each package.
 
