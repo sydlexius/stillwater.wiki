@@ -69,9 +69,16 @@ make hooks
 | check-added-large-files | Rejects files over 500KB |
 | check-merge-conflict | Detects unresolved merge conflict markers |
 | gitleaks | Scans for accidentally committed secrets |
+| go build | Compiles all packages to catch build errors |
 | golangci-lint | Runs the full linter suite (see below) |
+| govulncheck | Scans dependencies for known vulnerabilities |
 | gofmt | Ensures all Go files are formatted |
+| templ | Generates Go code from .templ template files |
 | conventional-pre-commit | Validates commit message format (commit-msg stage) |
+
+**Go file guard:** `gofmt`, `templ`, `go build`, `golangci-lint`, and `govulncheck` are skipped
+automatically when no `.go`, `go.mod`, `.go.sum`, or `.templ` files are staged. Docs-only and
+config-only commits complete instantly.
 
 If a hook fails, fix the issue and re-stage your changes before committing again.
 
