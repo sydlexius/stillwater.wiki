@@ -153,7 +153,22 @@ for _, tt := range tests {
 
 **Testdata fixtures:** Some packages include a `testdata/` directory with sample NFO files, images, or other fixtures used by tests. These are committed to the repository and referenced via relative paths in test code.
 
-**API testing:** Bruno collections in `api/bruno/` provide manual API test suites. Install [Bruno](https://www.usebruno.com/), open the collection, and run requests against a running instance.
+**API testing:** `scripts/smoke.sh` is the primary integration smoke test. It runs against a live instance, exercises all major route groups (50+ checks), and exits non-zero if any check fails. Run it before opening a PR whenever you change API handlers, auth logic, or platform integration code:
+
+```bash
+# Default (admin/admin against http://localhost:1973):
+bash scripts/smoke.sh
+
+# Custom credentials/instance:
+SW_USER=admin SW_PASS=yourpassword SW_BASE=http://localhost:1973 bash scripts/smoke.sh
+
+# Include destructive Tier 4 checks (image fetch, backup create):
+SW_USER=admin SW_PASS=yourpassword bash scripts/smoke.sh --full
+```
+
+The script authenticates once (session cookie), mints a short-lived `sw_` API token, uses it for all subsequent requests (bypassing CSRF), and revokes the token on exit. IDs are discovered dynamically from the live DB -- no hardcoded values to maintain.
+
+**Bruno collections** in `api/bruno/` exist for manual, exploratory API work. The smoke script is the authoritative automated test; Bruno collections may be out of date.
 
 ## PR Process
 
