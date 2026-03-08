@@ -176,15 +176,23 @@ The script authenticates once (session cookie), mints a short-lived `sw_` API to
 
 2. **Keep PRs focused:** One logical change per PR. If a feature requires multiple steps, consider stacking PRs or breaking the work into sequential PRs.
 
-3. **CI checks:** Every PR runs these checks automatically:
+3. **Run the local review toolkit before pushing:**
+   ```
+   /pr-review-toolkit:review-pr
+   ```
+   Copilot reviews only the diff on each push, so every unfixed finding produces another round of
+   review comments. Running the toolkit locally first collapses this into a single pass. Fix all
+   critical and important findings, then commit, before opening the PR.
+
+5. **CI checks:** Every PR runs these checks automatically:
    - `golangci-lint` (same config as local)
    - `go test -race ./...`
    - `go build` (ensures the binary compiles)
    - Docker image build (ensures the container builds)
 
-4. **Review:** All PRs require at least one review before merging. Address feedback by pushing new commits (do not force-push or amend during review).
+6. **Review:** All PRs require at least one review before merging. Address feedback by pushing new commits (do not force-push or amend during review).
 
-5. **Merge:** Squash-merge is the default. The PR title becomes the commit message, so write it as a conventional commit (e.g., "feat: add Deezer provider").
+7. **Merge:** Squash-merge is the default. The PR title becomes the commit message, so write it as a conventional commit (e.g., "feat: add Deezer provider").
 
 ## Database Migrations
 
