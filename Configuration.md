@@ -81,6 +81,12 @@ scanner:
     - Compilations
 ```
 
+## Library Path Considerations
+
+When adding libraries in Stillwater and configuring connections to Emby, Jellyfin, or Lidarr, be aware that these servers may write metadata and images directly into your music directories. If multiple servers share the same library path, their background processes can overwrite each other's files, causing images to revert, NFO files to conflict, and metadata changes to not persist.
+
+See [Troubleshooting: Shared Library Paths](Troubleshooting#shared-library-paths-across-platforms) for a full explanation and recommended configurations.
+
 ## Base Path (Subfolder Reverse Proxy)
 
 If you serve Stillwater under a subfolder (e.g., `https://example.com/stillwater/`), set `SW_BASE_PATH`:

@@ -15,6 +15,12 @@ Once logged in, click **Guide** in the navigation bar (or visit `http://your-ser
 - **Rule Engine** -- quality checks, enable/disable rules, violation notifications
 - **NFO Files** -- file contents, atomic writes, conflict detection, snapshot history
 
+## Important: Shared Library Paths
+
+If you use both Emby and Jellyfin (or Lidarr) and they point at the same music directory, their background processes can interfere with each other. Images may revert to different versions, NFO files may get overwritten, and metadata changes may not stick. This is not a Stillwater bug -- it happens because each media server independently monitors and writes to the shared folder.
+
+See [Troubleshooting: Shared Library Paths](Troubleshooting#shared-library-paths-across-platforms) for recommended configurations that avoid this problem.
+
 ## Workflow Overview
 
 A typical workflow after installation:
