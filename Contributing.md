@@ -63,18 +63,16 @@ make hooks
 
 | Hook | What it does |
 |------|-------------|
-| trailing-whitespace | Removes trailing whitespace |
-| end-of-file-fixer | Ensures files end with a newline |
-| check-yaml | Validates YAML syntax |
-| check-added-large-files | Rejects files over 500KB |
-| check-merge-conflict | Detects unresolved merge conflict markers |
-| gitleaks | Scans for accidentally committed secrets |
+| typos | Spell check staged files (uses `.typos.toml` config) |
+| gofmt | Ensures all Go files are formatted (excludes `_templ.go`) |
+| templ freshness | Verifies generated `_templ.go` files match their `.templ` sources |
+| OpenAPI reminder | Warns if API handlers changed without spec update |
 | go build | Compiles all packages to catch build errors |
 | golangci-lint | Runs the full linter suite (see below) |
 | govulncheck | Scans dependencies for known vulnerabilities |
-| gofmt | Ensures all Go files are formatted |
-| templ | Generates Go code from .templ template files |
-| conventional-pre-commit | Validates commit message format (commit-msg stage) |
+| hadolint | Dockerfile best-practice linting |
+
+These hooks are installed via `make hooks` from `.githooks/pre-commit`. An alternative `.pre-commit-config.yaml` exists for users of the pre-commit framework.
 
 **Go file guard:** `gofmt`, `templ`, `go build`, `golangci-lint`, and `govulncheck` are skipped
 automatically when no `.go`, `go.mod`, `.go.sum`, or `.templ` files are staged. Docs-only and
@@ -84,7 +82,7 @@ If a hook fails, fix the issue and re-stage your changes before committing again
 
 ## Linting
 
-The project uses [golangci-lint](https://golangci-lint.run/) v2 with 13 linters enabled:
+The project uses [golangci-lint](https://golangci-lint.run/) v2 with 14 linters enabled:
 
 | Linter | What it catches |
 |--------|----------------|
@@ -100,6 +98,7 @@ The project uses [golangci-lint](https://golangci-lint.run/) v2 with 13 linters 
 | unparam | Unused function parameters |
 | wastedassign | Assignments that are never read |
 | misspell | Common spelling mistakes (US English) |
+| nilerr | Catches returning nil when err is non-nil |
 | revive | Style and correctness rules |
 
 **Excluded from test files:** `gosec`, `errcheck` (test code is allowed to be less strict about error checking and security patterns).
@@ -196,31 +195,15 @@ The script authenticates once (session cookie), mints a short-lived `sw_` API to
 
 ## Database Migrations
 
-To add a new migration:
+Stillwater uses a single migration file. To change the schema:
 
-1. Create a SQL file in `internal/database/migrations/`:
-   ```
-   YYYYMMDDHHMMSS_description.sql
-   ```
-   Example: `20260227120000_add_webhook_retries.sql`
+1. Edit `internal/database/migrations/001_initial_schema.sql` directly
+2. Add or modify tables/columns in the appropriate `-- +goose Up` section
+3. Update the corresponding `-- +goose Down` section
+4. Test locally: `go test ./internal/database/...`
+5. Migrations run automatically on application startup via goose
 
-2. Add both up and down sections:
-   ```sql
-   -- +goose Up
-   ALTER TABLE webhooks ADD COLUMN max_retries INTEGER NOT NULL DEFAULT 3;
-
-   -- +goose Down
-   ALTER TABLE webhooks DROP COLUMN max_retries;
-   ```
-
-3. Test locally:
-   ```bash
-   go test ./internal/database/...
-   ```
-
-4. Migrations run automatically on application startup. There is no separate migration command.
-
-**Naming convention:** Use snake_case descriptions that describe the change: `add_webhook_retries`, `create_api_tokens_table`, `drop_legacy_settings`.
+**Important:** Do not create new migration files. All schema changes go into `001_initial_schema.sql`.
 
 ## Adding a Provider
 

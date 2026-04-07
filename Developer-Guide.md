@@ -45,19 +45,22 @@ internal/
   encryption/             AES-256-GCM encryption for secrets
   event/                  Channel-based event bus (pub/sub)
   filesystem/             Atomic file writes (tmp/bak/rename pattern)
+  i18n/                   Internationalization support
   image/                  Image fetch, crop, compare, naming, cleanup
+  imagebridge/            Image bridge between services
   library/                Music library management (multi-library support)
   logging/                Log manager (level, format, scrubbing)
   maintenance/            Scheduled maintenance tasks
   nfo/                    NFO file parser, writer, snapshots, conflict detection
-  notification/           Notification service
   platform/               Platform profiles (Emby, Jellyfin, Kodi naming conventions)
   provider/               Metadata source adapters and orchestrator
+  publish/                Publisher for NFO and platform writes
   rule/                   Rule engine (checkers, fixers, pipeline, scheduler)
   scanner/                Filesystem scanner and library enumeration
   scraper/                Configurable scraping definitions
-  settings/               Application settings service
+  settingsio/             Application settings service
   version/                Build-time version injection
+  watcher/                Filesystem watcher for library directories
   webhook/                Webhook dispatcher and inbound handlers
 web/
   components/             Reusable Templ components

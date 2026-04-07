@@ -139,7 +139,22 @@ Stillwater supports two authentication methods, both handled by the `Auth` middl
 
 ## Provider System
 
-Providers are adapters that fetch artist metadata and images from external sources. The system supports eight providers: MusicBrainz, Fanart.tv, TheAudioDB, Discogs, Last.fm, Wikidata, Deezer, and DuckDuckGo (web image search).
+Providers are adapters that fetch artist metadata and images from external sources. The system supports twelve providers:
+
+| Provider | Description | Auth |
+|----------|-------------|------|
+| MusicBrainz | Community music metadata database | Free, no key |
+| Fanart.tv | High-quality artist artwork | Optional API key |
+| TheAudioDB | Audio metadata and images | Optional API key |
+| Discogs | Music database with release data | Optional API key |
+| Last.fm | Listening stats and artist info | API key required |
+| Wikidata | Structured data from Wikimedia | Free, no key |
+| Deezer | Streaming platform metadata | Free, no key |
+| DuckDuckGo | Web image search | Free, no key |
+| Genius | Lyrics and artist bios | API key required |
+| Wikipedia | Artist biographies | Free, no key |
+| AllMusic | Professional music reviews and bios | Free, no key |
+| Spotify | Streaming platform metadata | API key required |
 
 ```mermaid
 flowchart TD
@@ -152,6 +167,10 @@ flowchart TD
     R --> P6[Wikidata]
     R --> P7[Deezer]
     R --> P8[DuckDuckGo]
+    R --> P9[Genius]
+    R --> P10[Wikipedia]
+    R --> P11[AllMusic]
+    R --> P12[Spotify]
 
     O -->|rate limit| RL[RateLimiterMap]
     RL --> RL1[1 req/sec per provider]
@@ -459,7 +478,7 @@ flowchart LR
     P5[FS Watcher] -->|FSDirCreated| B
 
     B -->|dispatch| S1[Webhook Dispatcher]
-    B -->|dispatch| S2[Notification Service]
+    B -->|dispatch| S2[SSE Hub]
     B -->|dispatch| S3[Scanner re-trigger]
 ```
 
